@@ -1,20 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const path = require('path');
-const multer = require('multer');
-
 const petController = require('../controllers/petController');
 const { authenticate, requireShelter } = require('../middleware/authMiddleware');
-
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
-  }
-});
-
-const upload = multer({ storage });
+const { validateNewPet, validatePetUpdate, validatePetId } = require('../middleware/validatePet');
+// Photo upload: images only (JPG, PNG, GIF, WEBP), at most 5 MB, saved in backend/uploads
+const { uploadPetPhoto } = require('../middleware/uploadPetPhoto');
 
 /**
  * @swagger
@@ -80,7 +70,7 @@ router.get('/my-pets', authenticate, requireShelter, petController.getPetsByUser
  *       404:
  *         description: Pet not found
  */
-router.get('/:id', petController.getPetById);
+router.get('/:id', validatePetId, petController.getPetById);
 
 
 // router.get('/my-adopted-pets', authenticate, requireAdopter, petController.getPetsByAdopter);
@@ -122,13 +112,13 @@ router.get('/:id', petController.getPetById);
  *       201:
  *         description: Pet added successfully
  *       400:
- *         description: Invalid input
+ *         description: VALIDATION_ERROR (a field is missing or invalid) or INVALID_PHOTO (not a JPG/PNG/GIF/WEBP image, or over 5 MB)
  *       401:
  *         description: Unauthorized
  *       403:
  *         description: FORBIDDEN - only shelters can add pets
  */
-router.post('/', authenticate, requireShelter, upload.single('photo'), petController.addPet);
+router.post('/', authenticate, requireShelter, uploadPetPhoto, validateNewPet, petController.addPet);
 
 
 // Shelters: Update pet info
@@ -170,7 +160,7 @@ router.post('/', authenticate, requireShelter, upload.single('photo'), petContro
  *       200:
  *         description: Pet updated successfully
  *       400:
- *         description: Invalid input
+ *         description: VALIDATION_ERROR (a field sent is invalid, or nothing to update) or INVALID_PHOTO
  *       401:
  *         description: Unauthorized
  *       403:
@@ -178,7 +168,7 @@ router.post('/', authenticate, requireShelter, upload.single('photo'), petContro
  *       404:
  *         description: Pet not found
  */
-router.put('/:id', authenticate, requireShelter, upload.single('photo'), petController.updatePet);
+router.put('/:id', authenticate, requireShelter, validatePetId, uploadPetPhoto, validatePetUpdate, petController.updatePet);
 
 
 // Shelters: Delete pet
@@ -199,14 +189,16 @@ router.put('/:id', authenticate, requireShelter, upload.single('photo'), petCont
  *         description: Pet ID
  *     responses:
  *       200:
- *         description: Pet deleted successfully
+ *         description: Pet deleted - { success true, message "Pet deleted", petId }
  *       401:
  *         description: Unauthorized
  *       403:
- *         description: FORBIDDEN - only shelters can delete pets
+ *         description: FORBIDDEN - only shelters can delete pets, and only their own pets
  *       404:
- *         description: Pet not found
+ *         description: PET_NOT_FOUND - no pet with this id (or the id is not a number)
+ *       500:
+ *         description: SERVER_ERROR - the pet could not be deleted
  */
-router.delete('/:id', authenticate, requireShelter, petController.deletePet);
+router.delete('/:id', authenticate, requireShelter, validatePetId, petController.deletePet);
 
 module.exports = router;

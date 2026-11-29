@@ -31,11 +31,32 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       allPets = pets; // save pets for filtering
+      fillSpeciesFilter(allPets);
       displayPets(allPets); // initial render
     } catch (err) {
       console.error("Error fetching pets:", err);
       petsContainer.innerHTML = "<p>Failed to load pets. Please try again later.</p>";
     }
+  };
+
+  // Species filter: one choice per species found in the pets (not only Dog and Cat), so a new
+  // species such as "Rabbit" can be filtered too. "dog" and "Dog" are the same species.
+  const fillSpeciesFilter = (pets) => {
+    if (!speciesFilter) return;
+    const chosen = speciesFilter.value.toLowerCase();
+    const names = new Map();
+    pets.forEach((pet) => {
+      const species = String(pet.species || "").trim();
+      if (species && !names.has(species.toLowerCase())) {
+        names.set(species.toLowerCase(), species.charAt(0).toUpperCase() + species.slice(1).toLowerCase());
+      }
+    });
+    speciesFilter.innerHTML = "";
+    speciesFilter.appendChild(new Option("All Species", ""));
+    [...names.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .forEach(([value, label]) => speciesFilter.appendChild(new Option(label, value)));
+    speciesFilter.value = names.has(chosen) ? chosen : "";
   };
 
   // Render pets (reusable for filtering)
@@ -48,24 +69,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     pets.forEach((pet) => {
-      const card = document.createElement("div");
-      card.classList.add("pet-card");
-
-      card.innerHTML = `
-        <img src="${pet.photo_url || 'https://placekitten.com/300/200'}" alt="${pet.name}">
-        <h3>${pet.name}</h3>
-        <p><strong>Species:</strong> ${pet.species || 'N/A'}</p>
-        <p><strong>Breed:</strong> ${pet.breed || 'N/A'}</p>
-        <p><strong>Age:</strong> ${pet.age || 'N/A'}</p>
-        <p><strong>Status:</strong> ${pet.status}</p>
-        <button class="btn-primary" ${pet.status.toLowerCase() === 'adopted' ? 'disabled style="background-color:#ccc;cursor:not-allowed;"' : ''} data-pet-id="${pet.pet_id}">
-          Adopt Me
-        </button>
-      `;
+      // js/pet-card.js shows every value as text, never as HTML (Bug #423)
+      const card = PetCard.createPetCard(pet);
+      // Only available pets can be requested; reserved and adopted pets show why not
+      const adoptBtn = PetCard.createAdoptButton(pet);
+      card.appendChild(adoptBtn);
 
       petsContainer.appendChild(card);
 
-      const adoptBtn = card.querySelector(".btn-primary");
       if (!adoptBtn.disabled) {
         adoptBtn.addEventListener("click", () => {
           if (!token) {
@@ -88,16 +99,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Filter pets
   const filterPets = () => {
-    const searchText = searchInput.value.toLowerCase();
-    const breedText = breedInput ? breedInput.value.toLowerCase() : "";
+    // Search by name: part of the name, any letter case, extra spaces ignored ("  MIL " finds Milo)
+    const searchText = searchInput.value.trim().replace(/\s+/g, " ").toLowerCase();
+    // Search by breed: part of the breed, any letter case, extra spaces ignored
+    const breedText = breedInput ? breedInput.value.trim().replace(/\s+/g, " ").toLowerCase() : "";
     const selectedSpecies = speciesFilter.value.toLowerCase();
     const selectedGender = genderFilter.value.toLowerCase();
 
   const filteredPets = allPets.filter((pet) => {
   const name = (pet.name || "").toLowerCase();
   const breed = (pet.breed || "").toLowerCase();
-  const species = (pet.species || "").toLowerCase();
-  const gender = (pet.gender || "").toLowerCase();
+  const species = (pet.species || "").trim().toLowerCase();
+  const gender = (pet.gender || "").trim().toLowerCase();
 
   const matchesName = name.includes(searchText);
   const matchesBreed = breed.includes(breedText); 
@@ -113,12 +126,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const [key, order] = sortValue.split("-");
     filteredPets.sort((a, b) => {
       if (key === "name") {
-        if (a.name.toLowerCase() < b.name.toLowerCase()) return order === "asc" ? -1 : 1;
-        if (a.name.toLowerCase() > b.name.toLowerCase()) return order === "asc" ? 1 : -1;
-        return 0;
+        // Alphabetical, ignoring letter case and accents ("bella" next to "Bella");
+        // pets with the same name keep the order they were added
+        const byName = String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" });
+        return (order === "asc" ? byName : -byName) || (a.pet_id - b.pet_id);
       } else if (key === "age") {
-        return order === "asc" ? a.age - b.age : b.age - a.age;
+        // Youngest or oldest first; pets without an age always come last
+        const ageA = a.age === null || a.age === undefined || a.age === "" ? null : Number(a.age);
+        const ageB = b.age === null || b.age === undefined || b.age === "" ? null : Number(b.age);
+        if (ageA === null || ageB === null) return (ageA === null) - (ageB === null) || (a.pet_id - b.pet_id);
+        return (order === "asc" ? ageA - ageB : ageB - ageA) || (a.pet_id - b.pet_id);
       }
+      return 0;
     });
   }
 

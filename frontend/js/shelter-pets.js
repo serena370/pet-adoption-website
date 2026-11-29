@@ -30,21 +30,15 @@ document.addEventListener("DOMContentLoaded", () => {
           return; // Skip any pet without an ID
         }
 
-        const card = document.createElement("div");
-        card.classList.add("pet-card");
-
-        card.innerHTML = `
-          <img src="${pet.photo_url || 'https://placekitten.com/300/200'}" alt="${pet.name}">
-          <h3>${pet.name}</h3>
-          <p><strong>Species:</strong> ${pet.species || 'N/A'}</p>
-          <p><strong>Breed:</strong> ${pet.breed || 'N/A'}</p>
-          <p><strong>Age:</strong> ${pet.age || 'N/A'}</p>
-          <p><strong>Status:</strong> ${pet.status}</p>
-          <div class="buttons">
-            <button class="btn-primary btn-edit" data-id="${pet.pet_id}">Edit</button>
-            <button class="btn-primary btn-delete" data-id="${pet.pet_id}">Delete</button>
-          </div>
-        `;
+        // js/pet-card.js shows every value as text, never as HTML (Bug #423)
+        const card = PetCard.createPetCard(pet);
+        const buttons = document.createElement("div");
+        buttons.className = "buttons";
+        buttons.append(
+          PetCard.createButton("Edit", "btn-primary btn-edit", { id: pet.pet_id }),
+          PetCard.createButton("Delete", "btn-primary btn-delete", { id: pet.pet_id })
+        );
+        card.appendChild(buttons);
 
         petsContainer.appendChild(card);
       });

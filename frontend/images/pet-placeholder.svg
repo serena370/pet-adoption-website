@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200" role="img" aria-label="No photo yet">
+  <rect width="300" height="200" fill="#e6f1f3"/>
+  <g fill="#9cc3cc">
+    <ellipse cx="150" cy="118" rx="30" ry="25"/>
+    <ellipse cx="118" cy="82" rx="11" ry="15"/>
+    <ellipse cx="140" cy="68" rx="11" ry="15"/>
+    <ellipse cx="162" cy="68" rx="11" ry="15"/>
+    <ellipse cx="184" cy="82" rx="11" ry="15"/>
+  </g>
+  <text x="150" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#4f7f8a">No photo yet</text>
+</svg>

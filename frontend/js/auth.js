@@ -14,7 +14,8 @@
 // Unauthorized access after the page has loaded (task 239): pages call the server through
 // PetAuth.apiFetch(), which adds the login token and handles the server's refusals in one place:
 //   401 (no token, token expired or refused) → saved login removed, login page "session expired"
-//   403 (wrong role)                          → the user's own dashboard with a message
+//   403 FORBIDDEN (wrong role)                → the user's own dashboard with a message
+//   other 403 codes (e.g. NOT_PET_OWNER)       → returned to the page, which explains them
 // so a page never shows "no data" for a request the server refused.
 // The browser cannot check a token's signature, so every protected page also asks the server
 // (GET /api/users/me) once it is open: a token the server refuses sends the user to the login
@@ -131,9 +132,19 @@
       return new Promise(() => {});
     }
     if (response.status === 403) {
-      const role = allowed ? session.user.role : null;
-      window.location.replace(role ? dashboardFor(role) + "?denied=" + encodeURIComponent(currentPage()) : "login.html");
-      return new Promise(() => {});
+      // FORBIDDEN = this feature is not for the user's role → own dashboard. Other 403 answers
+      // (e.g. NOT_PET_OWNER: another shelter's pet) are for the page to explain, so it gets them.
+      let code = "FORBIDDEN";
+      try {
+        code = (await response.clone().json()).code || "FORBIDDEN";
+      } catch (e) {
+        code = "FORBIDDEN";
+      }
+      if (code === "FORBIDDEN") {
+        const role = allowed ? session.user.role : null;
+        window.location.replace(role ? dashboardFor(role) + "?denied=" + encodeURIComponent(currentPage()) : "login.html");
+        return new Promise(() => {});
+      }
     }
     return response;
   }

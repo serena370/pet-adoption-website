@@ -18,6 +18,7 @@
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
         <li><a href="shelter-dashboard.html">Dashboard</a></li>
+        <li><a href="shelter-pets.html">My Pets</a></li>
         <li><a href="login.html" class="btn-logout">Logout</a></li>
       </ul>
     </nav>
@@ -29,38 +30,56 @@
       <h2>Add a New Pet</h2>
       <p>Provide the details of the pet you want to list for adoption.</p>
 
-      <form id="addPetForm" enctype="multipart/form-data">
+      <form id="addPetForm" class="pet-form" enctype="multipart/form-data" novalidate>
+        <div id="formMessage" class="form-message" role="alert" aria-live="polite"></div>
+
         <label for="name">Pet Name</label>
-        <input type="text" id="name" name="name" placeholder="Enter pet name" required>
+        <input type="text" id="name" name="name" placeholder="Enter pet name" maxlength="100" required
+               aria-describedby="nameError">
+        <small id="nameError" class="field-message error"></small>
 
         <label for="species">Species</label>
-        <input type="text" id="species" name="species" placeholder="e.g. Dog, Cat" required>
+        <input type="text" id="species" name="species" placeholder="e.g. Dog, Cat" maxlength="50" required
+               aria-describedby="speciesError">
+        <small id="speciesError" class="field-message error"></small>
 
         <label for="breed">Breed</label>
-        <input type="text" id="breed" name="breed" placeholder="Enter breed" required>
+        <input type="text" id="breed" name="breed" placeholder="Enter breed" maxlength="50" required
+               aria-describedby="breedError">
+        <small id="breedError" class="field-message error"></small>
 
-        <label for="age">Age</label>
-        <input type="number" id="age" name="age" min="0" placeholder="Enter age in years" required>
+        <label for="age">Age (years)</label>
+        <input type="number" id="age" name="age" min="0" max="30" step="1" placeholder="Enter age in years" required
+               aria-describedby="ageError">
+        <small id="ageError" class="field-message error"></small>
 
         <label for="gender">Gender</label>
-        <select id="gender" name="gender" required>
+        <select id="gender" name="gender" required aria-describedby="genderError">
           <option value="">Select Gender</option>
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
         </select>
+        <small id="genderError" class="field-message error"></small>
 
         <label for="status">Status</label>
-        <select id="status" name="status" required>
-          <option value="">Select Status</option>
-          <option value="Available">Available</option>
-          <option value="Adopted">Adopted</option>
+        <select id="status" name="status" aria-describedby="statusError">
+          <option value="available" selected>Available</option>
+          <option value="reserved">Reserved</option>
+          <option value="adopted">Adopted</option>
         </select>
+        <small id="statusError" class="field-message error"></small>
 
-        <label for="photo">Upload Photo</label>
-        <input type="file" id="photo" name="photo" accept="image/*" required>
+        <label for="photo">Pet Photo</label>
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" required
+               aria-describedby="photoHint photoError">
+        <small id="photoHint" class="field-hint">JPG, PNG, GIF or WEBP, at most 5 MB.</small>
+        <img id="photoPreview" class="photo-preview" alt="Preview of the chosen photo" hidden>
+        <small id="photoError" class="field-message error"></small>
 
-        <button type="submit" class="btn-primary">Add Pet</button>
+        <button type="submit" id="submitButton" class="btn-primary">Add Pet</button>
       </form>
+
+      <p class="redirect-text"><a href="shelter-pets.html">Back to My Pets</a></p>
     </div>
   </section>
 
@@ -113,6 +132,7 @@
   </div>
 </footer>
 
+  <script src="js/pet-form.js"></script>
   <script src="js/add-pet.js"></script>
 </body>
 </html>

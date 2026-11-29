@@ -1180,3 +1180,69 @@ footer {
 #accountInfo {
   margin-bottom: 20px;
 }
+
+/* Availability status on the pet cards (js/pet-card.js) */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.status-badge.status-available { background: #e3f4e8; color: #1e7b34; }
+.status-badge.status-reserved { background: #fff1d6; color: #9a5b00; }
+.status-badge.status-adopted { background: #ececec; color: #555; }
+.status-badge.status-unknown { background: #fde8e8; color: #b42318; }
+.pet-card .btn-adopt:disabled {
+  background-color: #ccc;
+  color: #555;
+  cursor: not-allowed;
+}
+
+/* Add Pet / Edit Pet forms (js/pet-form.js) */
+.pet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.pet-form label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+.pet-form select,
+.pet-form input[type="file"] {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 1rem;
+  background: #fff;
+}
+.pet-form select[aria-invalid="true"],
+.pet-form input[type="file"][aria-invalid="true"] {
+  border-color: #c0392b;
+}
+.pet-form .btn-primary {
+  margin-top: 14px;
+}
+.field-hint {
+  color: #667;
+  font-size: 0.85rem;
+}
+.photo-preview {
+  max-width: 220px;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin-top: 6px;
+}
+.keep-photo {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}

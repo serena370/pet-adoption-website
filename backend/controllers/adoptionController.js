@@ -1,21 +1,57 @@
 const adoptionModel = require('../models/adoptionModel');
 
+
 const createRequest = async (req, res) => {
-  const adopter_id = req.user.id; // From JWT
+  const adopter_id = req.user.id;
   const { pet_id, fullName, phone, message } = req.body;
 
+  // Check required fields
   if (!pet_id || !fullName || !phone || !message) {
-    return res.status(400).json({ success: false, message: 'All fields are required' });
+    return res.status(400).json({
+      success: false,
+      message: 'All fields are required'
+    });
+  }
+
+  // Validate phone number
+  const normalizedPhone = typeof phone === 'string'
+    ? phone.trim().replace(/[\s()-]/g, '')
+    : '';
+
+  const phoneRegex = /^\+?[0-9]{7,15}$/;
+
+  if (!phoneRegex.test(normalizedPhone)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Please enter a valid phone number'
+    });
   }
 
   try {
-    const requestId = await adoptionModel.createAdoptionRequest(pet_id, adopter_id, fullName, phone, message);
-    res.status(201).json({ success: true, message: 'Adoption request submitted', requestId });
+    const requestId = await adoptionModel.createAdoptionRequest(
+      pet_id,
+      adopter_id,
+      fullName,
+      phone,
+      message
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Adoption request submitted',
+      requestId
+    });
+
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error'
+    });
   }
 };
+
 
 
 // Get all requests (shelter)
@@ -44,28 +80,55 @@ const petModel = require('../models/petModel'); // Make sure you have this
 const sendEmail = require('../config/email');
 const userModel = require('../models/userModel');
 
+
 const updateStatus = async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
 
   try {
-    // Update adoption request
-    const result = await adoptionModel.updateRequestStatus(id, status);
-    if (result === 0) {
-      return res.status(404).json({ success: false, message: 'Adoption request not found' });
+    // Only allow valid status values
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid adoption request status'
+      });
     }
 
-    // If approved, also update the pet's status and send email
-    if (status === 'approved') {
-      const adoption = await adoptionModel.getRequestById(id);
-      if (!adoption) {
-        return res.status(404).json({ success: false, message: 'Adoption request not found' });
-      }
+    // Get the current adoption request
+    const adoption = await adoptionModel.getRequestById(id);
 
+    if (!adoption) {
+      return res.status(404).json({
+        success: false,
+        message: 'Adoption request not found'
+      });
+    }
+
+    // Prevent processing an already processed request
+    if (adoption.status !== 'pending') {
+      return res.status(409).json({
+        success: false,
+        message: 'This adoption request has already been processed'
+      });
+    }
+
+    // Update adoption request
+    const result = await adoptionModel.updateRequestStatus(id, status);
+
+    if (result === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Adoption request not found'
+      });
+    }
+
+    // If approved, update pet status and send email
+    if (status === 'approved') {
       await petModel.updatePetStatus(adoption.pet_id, 'Adopted');
 
       try {
-        const adopter = await userModel.getUserById(adoption.adopter_id); // ensure this function exists
+        const adopter = await userModel.getUserById(adoption.adopter_id);
+
         if (adopter && adopter.email) {
           const emailHtml = `
             <h3>Adoption Request Approved!</h3>
@@ -75,23 +138,43 @@ const updateStatus = async (req, res) => {
             <br>
             <p>Thank you for adopting!</p>
           `;
-           sendEmail(adopter.email, "Your Adoption Request is Approved!", emailHtml)
-           .then(() => console.log("Email sent to", adopter.email))
-           .catch(err => console.error("Error sending email:", err));
-           }else {
-          console.warn(`Adopter not found or missing email for adopter_id: ${adoption.adopter_id}`);
+
+          try {
+            await sendEmail(
+              adopter.email,
+              "Your Adoption Request is Approved!",
+              emailHtml
+            );
+
+            console.log("Email successfully sent to", adopter.email);
+          } catch (emailErr) {
+            console.error("Approval email delivery failed:", emailErr.message);
+          }
+        } else {
+          console.warn(
+            `Adopter not found or missing email for adopter_id: ${adoption.adopter_id}`
+          );
         }
       } catch (emailErr) {
         console.error("Error sending approval email:", emailErr);
       }
     }
 
-    res.status(200).json({ success: true, message: 'Request status updated' });
+    return res.status(200).json({
+      success: true,
+      message: 'Request status updated'
+    });
+
   } catch (err) {
     console.error("Error in updateStatus:", err);
-    res.status(500).json({ success: false, message: 'Server error' });
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error'
+    });
   }
 };
+
 
 
 const getMyAdoptedPets = async (req, res) => {

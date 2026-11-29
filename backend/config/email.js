@@ -1,12 +1,13 @@
+
 const nodemailer = require('nodemailer');
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST, // e.g., smtp.gmail.com
-  port: process.env.SMTP_PORT, // 587 for TLS
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT,
   secure: false,
   auth: {
-    user: process.env.SMTP_USER, // your email
-    pass: process.env.SMTP_PASS  // your email password or app password
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
   }
 });
 
@@ -18,8 +19,11 @@ const sendEmail = async (to, subject, html) => {
       subject,
       html
     });
+
+    return true;
   } catch (error) {
     console.error("Error sending email:", error);
+    throw error;
   }
 };
 

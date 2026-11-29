@@ -29,6 +29,19 @@ describe("User Model Tests", () => {
     expect(isMatch).toBe(false);
   });
 
+  // Email uniqueness (needs the pet_adoption database, like the tests above)
+  test("isEmailTaken returns true for an email that is already registered", async () => {
+    expect(await userModel.isEmailTaken(EXISTING_USER_EMAIL)).toBe(true);
+  });
+
+  test("isEmailTaken ignores upper/lower case", async () => {
+    expect(await userModel.isEmailTaken(EXISTING_USER_EMAIL.toUpperCase())).toBe(true);
+  });
+
+  test("isEmailTaken returns false for an email nobody uses", async () => {
+    expect(await userModel.isEmailTaken(`nobody-${Date.now()}@example.com`)).toBe(false);
+  });
+
   afterAll(async () => {
     await pool.end();
   });

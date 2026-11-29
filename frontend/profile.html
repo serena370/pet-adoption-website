@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- Page protection: only logged-in users (see js/auth.js) -->
+  <script src="js/auth.js" data-roles="adopter,shelter"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile - PetAdopt</title>
   <link rel="stylesheet" href="css/styles.css">
@@ -14,26 +16,51 @@
     </div>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
-        <li><a class="btn-logout">Logout</a></li>
+        <li><a href="#" id="navDashboard">Dashboard</a></li>
+        <li><a href="#" class="btn-logout">Logout</a></li>
       </ul>
     </nav>
   </header>
 
-  <section class="profile-section">
-    <h2>Edit Profile</h2>
-    <form id="profileForm">
-      <label for="name">Full Name:</label>
-      <input type="text" id="name" required>
+  <!-- Edit Profile Form -->
+  <section class="form-section profile-form-section">
+    <div class="form-container">
+      <h2>Edit Profile</h2>
+      <p id="accountInfo">Update your name, email or password.</p>
 
-      <label for="email">Email:</label>
-      <input type="email" id="email" required>
+      <!-- novalidate: js/profile.js checks the fields and shows the messages under them -->
+      <form id="profileForm" novalidate>
+        <div id="profileMessage" class="form-message" role="alert" aria-live="polite"></div>
 
-      <label for="password">New Password:</label>
-      <input type="password" id="password" placeholder="Leave blank to keep current">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="100" required
+               aria-describedby="nameError">
+        <small id="nameError" class="field-message error"></small>
 
-      <button type="submit" class="btn-primary">Update Profile</button>
-    </form>
-    <p id="statusMessage"></p>
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="100" required
+               aria-describedby="emailError">
+        <small id="emailError" class="field-message error"></small>
+
+        <label for="password">New Password:</label>
+        <div class="password-field">
+          <input type="password" id="password" name="password" autocomplete="new-password" maxlength="72"
+                 placeholder="Leave blank to keep your current password" aria-describedby="passwordError">
+          <button type="button" id="togglePassword" class="toggle-password"
+                  aria-controls="password confirmPassword" aria-pressed="false" aria-label="Show passwords">Show</button>
+        </div>
+        <small id="passwordError" class="field-message error"></small>
+
+        <label for="confirmPassword">Confirm New Password:</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" maxlength="72"
+               placeholder="Type the new password again" aria-describedby="confirmPasswordError">
+        <small id="confirmPasswordError" class="field-message error"></small>
+
+        <button type="submit" id="saveButton" class="btn-primary">Save Changes</button>
+      </form>
+
+      <p class="redirect-text"><a href="#" id="dashboardLink">Back to my dashboard</a></p>
+    </div>
   </section>
 
   <!-- Footer -->

@@ -1,10 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
   const requestsContainer = document.getElementById("myRequestsContainer");
-  const token = localStorage.getItem("token");
+  // js/auth.js (in the <head>) already checked who is logged in and sent everyone else away
+  if (!window.PetAuth || !PetAuth.allowed) return;
+  const token = PetAuth.token;
+  const user = PetAuth.user;
 
   const fetchMyRequests = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/adoptions/my", {
+      const response = await PetAuth.apiFetch("http://localhost:5000/api/adoptions/my", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`

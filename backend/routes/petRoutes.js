@@ -4,7 +4,7 @@ const path = require('path');
 const multer = require('multer');
 
 const petController = require('../controllers/petController');
-const { authenticate, authorize } = require('../middleware/authMiddleware');
+const { authenticate, requireShelter } = require('../middleware/authMiddleware');
 
 
 const storage = multer.diskStorage({
@@ -57,7 +57,7 @@ router.get('/', petController.getAllPets);
  *       403:
  *         description: Forbidden
  */
-router.get('/my-pets', authenticate, authorize('shelter'), petController.getPetsByUser);
+router.get('/my-pets', authenticate, requireShelter, petController.getPetsByUser);
 
 
 // Public: View single pet by ID
@@ -83,7 +83,7 @@ router.get('/my-pets', authenticate, authorize('shelter'), petController.getPets
 router.get('/:id', petController.getPetById);
 
 
-// router.get('/my-adopted-pets', authenticate, authorize('adopter'), petController.getPetsByAdopter);
+// router.get('/my-adopted-pets', authenticate, requireAdopter, petController.getPetsByAdopter);
 
 // Shelters: Add new pet
 /**
@@ -125,8 +125,10 @@ router.get('/:id', petController.getPetById);
  *         description: Invalid input
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: FORBIDDEN - only shelters can add pets
  */
-router.post('/', authenticate, authorize('shelter'), upload.single('photo'), petController.addPet);
+router.post('/', authenticate, requireShelter, upload.single('photo'), petController.addPet);
 
 
 // Shelters: Update pet info
@@ -171,10 +173,12 @@ router.post('/', authenticate, authorize('shelter'), upload.single('photo'), pet
  *         description: Invalid input
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: FORBIDDEN - only shelters can edit pets
  *       404:
  *         description: Pet not found
  */
-router.put('/:id', authenticate, authorize('shelter'), upload.single('photo'), petController.updatePet);
+router.put('/:id', authenticate, requireShelter, upload.single('photo'), petController.updatePet);
 
 
 // Shelters: Delete pet
@@ -198,9 +202,11 @@ router.put('/:id', authenticate, authorize('shelter'), upload.single('photo'), p
  *         description: Pet deleted successfully
  *       401:
  *         description: Unauthorized
+ *       403:
+ *         description: FORBIDDEN - only shelters can delete pets
  *       404:
  *         description: Pet not found
  */
-router.delete('/:id', authenticate, authorize('shelter'), petController.deletePet);
+router.delete('/:id', authenticate, requireShelter, petController.deletePet);
 
 module.exports = router;

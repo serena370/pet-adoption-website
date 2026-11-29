@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!token) {
           alert("You need to log in to adopt a pet.");
-          window.location.href = "login.html";
+          window.location.href = "login.html?redirect=index.html";   // come back here after login
           return;
         }
 

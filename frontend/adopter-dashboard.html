@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <!-- Page protection: only adopters (see js/auth.js) -->
+  <script src="js/auth.js" data-roles="adopter"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adopter Dashboard - PetAdopt</title>
   <link rel="stylesheet" href="css/styles.css">
@@ -90,23 +92,10 @@
 </footer>
 
   <script>
-    // Display logged-in user name
-    const user = JSON.parse(localStorage.getItem('user'));
-
-    if (user) {
-      document.getElementById('welcomeMessage').innerText = `Welcome back, ${user.name.trim()}!`;
-    } else {
-      window.location.href = 'login.html';
+    // js/auth.js (in the <head>) already checked that an adopter is logged in; it also handles Logout
+    if (window.PetAuth && PetAuth.allowed) {
+      document.getElementById('welcomeMessage').innerText = `Welcome back, ${PetAuth.user.name.trim()}!`;
     }
-
-    // Logout
-    document.querySelector('.btn-logout').addEventListener('click', (e) => {
-      e.preventDefault();
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
-      localStorage.removeItem('role');
-      window.location.href = 'login.html';
-    });
   </script>
 </body>
 </html>

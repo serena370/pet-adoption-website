@@ -268,6 +268,108 @@ input:focus, select:focus {
   text-decoration: underline;
 }
 
+/* Message under a form field (e.g. "email already registered" on the register page) */
+.field-message {
+  margin-top: -8px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.field-message:empty {
+  display: none;
+}
+
+.field-message.taken,
+.field-message.error {
+  color: #c0392b;
+}
+
+/* Field with a problem (set by the page script with aria-invalid="true") */
+input[aria-invalid="true"] {
+  border-color: #c0392b;
+}
+
+/* Message box above the submit button (login page) */
+.form-message {
+  padding: 10px 12px;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.error {
+  background-color: #fdecea;
+  color: #a12a1d;
+  border: 1px solid #f5c6c0;
+}
+
+.form-message.info {
+  background-color: #e8f4f1;
+  color: #2b6777;
+  border: 1px solid #bfe0d8;
+}
+
+.form-message a,
+.link-button {
+  color: #2b6777;
+  font-weight: bold;
+}
+
+/* A button that looks like a link (e.g. "Log out" in the login page message) */
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Password input with a Show/Hide button inside it */
+.password-field {
+  position: relative;
+  display: flex;
+}
+
+.password-field input {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 64px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  color: #2b6777;
+  font-weight: bold;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.toggle-password:hover {
+  text-decoration: underline;
+}
+
+.field-message.available {
+  color: #2e7d32;
+}
+
+.field-message a {
+  color: #2b6777;
+  font-weight: bold;
+}
+
 /* Dashboard */
 .dashboard-section {
   padding: 60px 20px;
@@ -1055,4 +1157,26 @@ footer {
   .step { width: 100%; flex-direction: row; }
   .how-it-works .steps { padding: 0 8px; }
   .why-adopt, .how-it-works { padding: 36px 14px; }
+}
+
+/* "That page is only for shelters…" message at the top of a dashboard (js/auth.js) */
+.form-message.access-denied {
+  max-width: 640px;
+  margin: 0 auto 20px;
+  text-align: center;
+}
+
+/* Edit profile page (profile.html) */
+.form-message.success {
+  background-color: #e6f4ea;
+  color: #1e6b34;
+  border: 1px solid #b7dfc2;
+}
+
+.profile-form-section .form-container {
+  max-width: 460px;
+}
+
+#accountInfo {
+  margin-bottom: 20px;
 }

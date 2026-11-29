@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
         adoptBtn.addEventListener("click", () => {
           if (!token) {
             alert("You need to log in to adopt a pet.");
-            window.location.href = "login.html";
+            window.location.href = "login.html?redirect=pets.html";   // come back here after login
             return;
           }
 

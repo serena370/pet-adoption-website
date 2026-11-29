@@ -1,18 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
   const petsContainer = document.getElementById("shelterPetsContainer");
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user")); // logged-in shelter
-
-  if (!user || user.role !== "shelter") {
-    alert("You must be logged in as a shelter to view this page.");
-    window.location.href = "login.html";
-    return;
-  }
+  // js/auth.js (in the <head>) already checked who is logged in and sent everyone else away
+  if (!window.PetAuth || !PetAuth.allowed) return;
+  const token = PetAuth.token;
+  const user = PetAuth.user;
 
   // Fetch pets for this shelter
   const fetchShelterPets = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/pets/my-pets", {
+      const response = await PetAuth.apiFetch("http://localhost:5000/api/pets/my-pets", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
@@ -72,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!petId) return;
           if (confirm("Are you sure you want to delete this pet?")) {
             try {
-              const response = await fetch(`http://localhost:5000/api/pets/${petId}`, {
+              const response = await PetAuth.apiFetch(`http://localhost:5000/api/pets/${petId}`, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",

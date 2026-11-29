@@ -1,6 +1,21 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("addPetForm");
-  const token = localStorage.getItem("token");
+  // js/auth.js (in the <head>) already checked who is logged in and sent everyone else away
+  if (!window.PetAuth || !PetAuth.allowed) return;
+  const token = PetAuth.token;
+  const user = PetAuth.user;
+
+  // Logout: clear the saved session (the link alone did not log the user out)
+  const logoutLink = document.querySelector(".btn-logout");
+  if (logoutLink) {
+    logoutLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("role");
+      window.location.href = "login.html";
+    });
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -19,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/api/pets", {
+      const response = await PetAuth.apiFetch("http://localhost:5000/api/pets", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`

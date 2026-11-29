@@ -1,13 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("editPetForm");
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  if (!user || user.role !== "shelter") {
-    alert("You must be logged in as a shelter to edit a pet.");
-    window.location.href = "login.html";
-    return;
-  }
+  // js/auth.js (in the <head>) already checked who is logged in and sent everyone else away
+  if (!window.PetAuth || !PetAuth.allowed) return;
+  const token = PetAuth.token;
+  const user = PetAuth.user;
 
   // Get pet ID from localStorage instead of URL
   const petId = localStorage.getItem("selectedPetId");
@@ -20,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Fetch pet details
   const fetchPet = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/pets/${petId}`, {
+      const response = await PetAuth.apiFetch(`http://localhost:5000/api/pets/${petId}`, {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
@@ -95,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     try {
-      const response = await fetch(`http://localhost:5000/api/pets/${petId}`, {
+      const response = await PetAuth.apiFetch(`http://localhost:5000/api/pets/${petId}`, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${token}`

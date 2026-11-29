@@ -8,6 +8,11 @@ const swaggerJsdoc = require('swagger-jsdoc');
 
 
 dotenv.config({ path: path.join(__dirname, '.env') });
+
+// Warn at start-up about JWT settings that would break or weaken login
+const { checkJwtConfig } = require('./utils/token');
+checkJwtConfig().forEach((problem) => console.warn('⚠ ' + problem));
+
 const app = express();
 
 // Middleware
@@ -78,6 +83,11 @@ const options = {
 
 const specs = swaggerJsdoc(options);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+
+// JSON error answers (e.g. a request body that is not valid JSON, an unknown /api route) - must stay after all routes
+const { jsonErrorHandler, apiNotFound } = require('./middleware/errorHandler');
+app.use('/api', apiNotFound);
+app.use(jsonErrorHandler);
 
 
 // Start server

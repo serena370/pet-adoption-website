@@ -1,6 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   const petsContainer = document.getElementById("myPetsContainer");
-  const token = localStorage.getItem("token");
+  // js/auth.js (in the <head>) already checked who is logged in and sent everyone else away
+  if (!window.PetAuth || !PetAuth.allowed) return;
+  const token = PetAuth.token;
+  const user = PetAuth.user;
 
   if (!petsContainer) {
     console.error("Error: #myPetsContainer element not found in the DOM.");
@@ -10,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fetchMyPets = async () => {
     try {
       // Fetch only the logged-in adopter's pets
-      const response = await fetch("http://localhost:5000/api/adoptions/my/adopted", {
+      const response = await PetAuth.apiFetch("http://localhost:5000/api/adoptions/my/adopted", {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
